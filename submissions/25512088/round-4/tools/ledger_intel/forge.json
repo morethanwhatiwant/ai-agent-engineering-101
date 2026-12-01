@@ -1,0 +1,11 @@
+{
+ "tool": "ledger_intel",
+ "version": 48,
+ "forged_at": 1796112375,
+ "kit": "v5.2",
+ "sha256": {
+  "permission.yml": "5236cefe6138641a8712b08a7dd7f05f132d749ac8b758731e97c6793771b4f9",
+  "logic.py": "c4e57e79f75ce041950fc9b6b20d2fa174b6adf819fff06e6f1621a18c285ce3",
+  "test.py": "4dc804e715521713b298472c68165013bb88164d89d7f5be76c1a85c739f8cec"
+ }
+}
