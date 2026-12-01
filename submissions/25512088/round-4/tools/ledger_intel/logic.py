@@ -11,6 +11,7 @@ TARGET_BREADTH=26
 PROVEN_REPLENISH_CEILING=30
 EVALUATION_CANDIDATES=6
 REJECTION_POLICY_VERSION=2
+MAX_COMMITTED_SKUS_PER_WINDOW=3
 
 def active_need_count(product,thoughts):
  text=str(product.get('name',''))+' '+str(product.get('category',''))
@@ -36,8 +37,16 @@ def current_window_state(state,now):
  return 0<=age<=300
 
 def committed_current_window(state,now):
- """True only while the supply window containing our committed buy is live."""
- return current_window_state(state,now) and isinstance(state.get('committed_sku'),str)
+ """Close candidate selection only after the bounded recovery burst is full."""
+ if not current_window_state(state,now):return False
+ committed=state.get('committed_skus',[])
+ if not isinstance(committed,list):committed=[]
+ committed=[x for x in committed if isinstance(x,str)]
+ # Older state used only committed_sku; count it without duplicating a SKU
+ # already present in the new append-only list.
+ legacy=state.get('committed_sku')
+ if isinstance(legacy,str) and legacy not in committed:committed.append(legacy)
+ return len(set(committed))>=MAX_COMMITTED_SKUS_PER_WINDOW
 
 def breadth_slots(owned,target=TARGET_BREADTH):
  # Rank fell immediately when four different units were bought in one window.
@@ -265,9 +274,9 @@ def run(args,kit):
   slots=breadth_slots(all_owned)
   policy='breadth_fill'
   if slots:
-   # Up to six candidates may be quoted sequentially, but supply_pay keeps
-   # a hard one-commit latch for the window.  This prevents an unprofitable
-   # first quote from wasting the entire supply window.
+  # Up to six candidates may be quoted sequentially. supply_pay and the
+  # persisted window ledger independently cap successful commits at three;
+  # rejected quotes have no inventory or cash effect.
    candidates=select_candidates(hot,all_owned,set(tried),EVALUATION_CANDIDATES,proven,regrade_owned,exact_demand)
   else:
    slots=proven_depth_slots(counts,kinds,proven,tried)
