@@ -11,7 +11,7 @@ TARGET_BREADTH=26
 PROVEN_REPLENISH_CEILING=30
 EVALUATION_CANDIDATES=6
 REJECTION_POLICY_VERSION=2
-MAX_COMMITTED_SKUS_PER_WINDOW=3
+MAX_COMMITTED_SKUS_PER_WINDOW=1
 
 def active_need_count(product,thoughts):
  text=str(product.get('name',''))+' '+str(product.get('category',''))
@@ -37,7 +37,7 @@ def current_window_state(state,now):
  return 0<=age<=300
 
 def committed_current_window(state,now):
- """Close candidate selection only after the bounded recovery burst is full."""
+ """Close candidate selection after the one measured commit for this window."""
  if not current_window_state(state,now):return False
  committed=state.get('committed_skus',[])
  if not isinstance(committed,list):committed=[]
@@ -274,9 +274,8 @@ def run(args,kit):
   slots=breadth_slots(all_owned)
   policy='breadth_fill'
   if slots:
-  # Up to six candidates may be quoted sequentially. supply_pay and the
-  # persisted window ledger independently cap successful commits at three;
-  # rejected quotes have no inventory or cash effect.
+  # Up to six candidates may be quoted sequentially, but one successful
+  # commit closes the window so its sale and rank effect can be measured.
    candidates=select_candidates(hot,all_owned,set(tried),EVALUATION_CANDIDATES,proven,regrade_owned,exact_demand)
   else:
    slots=proven_depth_slots(counts,kinds,proven,tried)

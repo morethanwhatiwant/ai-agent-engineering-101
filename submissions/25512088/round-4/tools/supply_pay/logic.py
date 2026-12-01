@@ -28,12 +28,10 @@ DEMANDED_REGRADE_RECOVERY_CAP=25000
 # impossible once official storage charges alone pushed valid quotes above it.
 PROCUREMENT_PAUSED=True
 RECOVERY_BATCH_SKU='G0467ce40'
-# The official leader publicly carries 40 SKUs while this shop has only 16.
-# One SKU per 20-minute window cannot close that discovery gap inside the
-# five-hour recovery target.  Permit at most three independently screened
-# one-unit commits per window; every SKU still passes demand, grade, expiry,
-# loss, payment and idempotency checks below.
-MAX_COMMITTED_SKUS_PER_WINDOW=3
+# A sale can reopen breadth, but live board evidence repeatedly shows an
+# immediate rank loss when several unsold lots are added.  Commit only one
+# screened SKU per window and measure its settlement before adding more.
+MAX_COMMITTED_SKUS_PER_WINDOW=1
 # Live score evidence is now directional: one purchase at rank 13 was followed
 # by rank 16, while one sale with no replacement was followed by 15 -> 14 ->
 # 11.  Keep speculative procurement frozen at every non-leading rank; an
@@ -823,17 +821,6 @@ def run(args,kit):
     try:
      with open('last-supply-commit.json',encoding='utf8') as f:last_commit=json.load(f)
     except (OSError,ValueError):last_commit=prev if 'prev' in locals() else {}
-    # A successful first commit in the currently open supply window must not
-    # trigger the cross-window observation hold.  The independent window
-    # ledger below still caps this recovery burst at three distinct SKUs, and
-    # every additional SKU repeats all economic and safety checks.
-    multi_window_room=False
-    try:
-     with open('supply-window-attempts.json',encoding='utf8') as f:active_window=json.load(f)
-     multi_window_room=bool(inv.get('restock',{}).get('open')) and \
-         active_window.get('opens_at')==inv.get('restock',{}).get('opens_at') and \
-         len(active_window.get('committed_skus',[]))<MAX_COMMITTED_SKUS_PER_WINDOW
-    except (OSError,ValueError,AttributeError,TypeError):multi_window_room=False
     if mode=='auto' and latest_commit_unconverted(
         last_commit,inv.get('units',[]),time.time(),
         # Strong public demand admits the first bounded experiment through the
@@ -842,7 +829,7 @@ def run(args,kit):
         # otherwise measure settlement for one full restock interval plus a
         # safety margin before adding risk.  A full hour left a rank-17 shop
         # at 17 SKUs while converting shops carried 29-70 SKUs.
-        recent_verified_replacement=(recent_verified_replacement or multi_window_room)):
+        recent_verified_replacement=recent_verified_replacement):
      return {'error':'latest committed replacement has not converted','policy':'wait for settlement or 30-minute observation before another purchase'}
     durable_recovery=durable_recovery_active(inv.get('units',[]))
     if not inv.get('restock',{}).get('open'): return {'error':'stock or window'}

@@ -1,11 +1,11 @@
 {
  "tool": "supply_pay",
- "version": 104,
- "forged_at": 1796113602,
+ "version": 105,
+ "forged_at": 1796114878,
  "kit": "v5.2",
  "sha256": {
   "permission.yml": "f73fe518afe0c78db982b1df73da7cf3c6c389c1b77f50a6ed58e6826ae04783",
-  "logic.py": "4e1f04d3e5fcf5beffd2f0131503774ebcf22f05f885fc9a00fa8b1d0aca4405",
-  "test.py": "885080a894676fc9bb39ed9956c89bb07c8b5fafa5d9a0cf0fca3cf5a849d41f"
+  "logic.py": "0a85dd3e3f3a90a842bd2c1fb632ded88865a401a2bb134dc923898e8427af66",
+  "test.py": "598deae925e7cbe79f9b41521fa2defd2c9a55b16382dcf75f8abc031f88f1fc"
  }
 }

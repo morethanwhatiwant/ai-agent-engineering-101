@@ -61,8 +61,8 @@ def test(run,kit):
  assert run({'mode':'test_rejected_substitute','now':40000,'entries':[{'sku':'G00000005','source':'customer_rejected_substitute','customer':'house-1','observed_at':9000}]},kit)=={'skus':[]}
  assert run({'mode':'candidates','owned':[],'tried':'bad'},kit)['error']=='tried must be SKU list'
  assert run({'mode':'test_breadth_slots','owned':['a','b'],'target':5},kit)=={'slots':1}
- assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_sku':'G00000001'},'now':9100},kit)=={'committed':False}
- assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_skus':['G00000001','G00000002']},'now':9100},kit)=={'committed':False}
+ assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_sku':'G00000001'},'now':9100},kit)=={'committed':True}
+ assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_skus':['G00000001','G00000002']},'now':9100},kit)=={'committed':True}
  assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_skus':['G00000001','G00000002','G00000003']},'now':9100},kit)=={'committed':True}
  assert run({'mode':'test_committed_window','state':{'opens_at':9000,'committed_sku':'G00000001'},'now':9301},kit)=={'committed':False}
  assert run({'mode':'test_committed_window','state':{'opens_at':9000},'now':9100},kit)=={'committed':False}

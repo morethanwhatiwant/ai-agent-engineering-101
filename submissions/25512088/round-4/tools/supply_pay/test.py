@@ -155,14 +155,7 @@ def test(run,kit):
  assert committed['committed_sku']=='G00000002'
  assert committed['committed_skus']==['G00000002']
  after_first=run({'mode':'test_window_attempt','state':committed,'opens_at':1000,'sku':'G00000003'},kit)
- assert after_first['ok'] is True
- committed_twice=run({'mode':'test_window_commit','state':after_first['state'],'opens_at':1000,'sku':'G00000003'},kit)['state']
- assert committed_twice['committed_skus']==['G00000002','G00000003']
- after_second=run({'mode':'test_window_attempt','state':committed_twice,'opens_at':1000,'sku':'G00000004'},kit)
- assert after_second['ok'] is True
- committed_thrice=run({'mode':'test_window_commit','state':after_second['state'],'opens_at':1000,'sku':'G00000004'},kit)['state']
- after_third=run({'mode':'test_window_attempt','state':committed_thrice,'opens_at':1000,'sku':'G00000005'},kit)
- assert after_third['ok'] is False
+ assert after_first['ok'] is False
  assert run({'mode':'test_stock_cap','kind':'food'},kit)=={'cap':2}
  assert run({'mode':'test_stock_cap','kind':'goods'},kit)=={'cap':3}
  proven=[{'sku':'G00000001','settled':True,'settled_at':9000,'ledger_seq':1}]
